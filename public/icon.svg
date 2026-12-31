@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0E7C86"/>
+      <stop offset="100%" stop-color="#084D59"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E5C07B"/>
+      <stop offset="100%" stop-color="#B88A44"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Subtle sun/dune arc representing Algerian Sahara -->
+  <circle cx="352" cy="146" r="44" fill="url(#gold)" opacity="0.95"/>
+  <!-- Minimalist white arch & roof (Algerian coastal villa & riad arch) -->
+  <path d="M124 274 L256 164 L388 274" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M160 256 V362 H352 V256" fill="none" stroke="#FFFFFF" stroke-width="24" stroke-linejoin="round"/>
+  <!-- Arched doorway -->
+  <path d="M222 362 V304 A34 34 0 0 1 290 304 V362" fill="#FFFFFF" opacity="0.92"/>
+  <!-- Gentle sea wave line at base -->
+  <path d="M108 408 Q182 384 256 408 T404 408" fill="none" stroke="url(#gold)" stroke-width="18" stroke-linecap="round"/>
+</svg>

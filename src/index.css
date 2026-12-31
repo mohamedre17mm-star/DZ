@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #EEF4FF;
+  --color-brand-100: #DCE8FF;
+  --color-brand-500: #1D6FE2;
+  --color-brand-600: #0A58CA;
+  --color-brand-700: #084298;
+  --color-brand-900: #0B1F3A;
+  --color-surface: #F7F9FB;
+  --color-line: #E6EBF0;
+  --color-ink: #0F172A;
+  --color-muted: #5B6779;
+  --color-amber-soft: #FEF3C7;
+  --color-amber-ink: #92400E;
+  --color-crimson: #BE123C;
+  --font-arabic: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+  --font-arabic-display: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+  --font-latin: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-latin-display: "Outfit", "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-arabic);
+    background-color: #ffffff;
+    color: #0f172a;
+  }
+
+  html[lang="fr"] {
+    font-family: var(--font-latin);
+  }
+
+  body {
+    background-color: #ffffff;
+    color: #0f172a;
+    overflow-x: clip;
+  }
+
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    &:focus-visible {
+      outline: 2px solid #0a58ca;
+      outline-offset: 2px;
+    }
+  }
+}
+
+.font-display {
+  font-family: var(--font-arabic-display);
+  letter-spacing: -0.015em;
+}
+
+html[lang="fr"] .font-display {
+  font-family: var(--font-latin-display);
+  letter-spacing: -0.025em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}

@@ -1,0 +1,6 @@
+{
+  "name": "DZ Booking | ديزاد بوكينغ",
+  "description": "منصة كراء الشقق والفيلات والغرف والسياحة الداخلية في الجزائر عبر 58 ولاية — عروض موثّقة وتواصل مباشر مع الملاك.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

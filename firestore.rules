@@ -1,0 +1,251 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.email == 'mohamedre17mm@gmail.com'
+          || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    // --- Validation Blueprints ---
+    function isValidImageUrl(url) {
+      return url is string
+        && url.size() >= 10
+        && url.size() <= 500
+        && (url.matches('^https://.*') || url.matches('^/src/assets/images/.*'));
+    }
+
+    function isSafeOptionalImage(imgs, idx) {
+      return imgs.size() <= idx || isValidImageUrl(imgs[idx]);
+    }
+
+    function isValidOptionalPhoneVerified(data) {
+      return !('phoneVerified' in data) || data.phoneVerified is bool;
+    }
+
+    function isValidOptionalDiscount(data) {
+      return !('discountPercent' in data)
+        || (data.discountPercent is number && data.discountPercent >= 0 && data.discountPercent <= 70);
+    }
+
+    function isValidOptionalBookedDates(data) {
+      return !('bookedDates' in data)
+        || (data.bookedDates is list && data.bookedDates.size() <= 60);
+    }
+
+    function isValidListing(data) {
+      return data.keys().hasAll([
+          'title', 'description', 'wilayaCode', 'wilayaName', 'commune',
+          'type', 'pricePerNight', 'rooms', 'familiesOnly', 'amenities',
+          'phone', 'whatsapp', 'ownerName', 'images', 'status',
+          'isVip', 'isVerified', 'rating', 'reviewCount', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'description', 'wilayaCode', 'wilayaName', 'commune',
+          'type', 'pricePerNight', 'rooms', 'familiesOnly', 'amenities',
+          'phone', 'whatsapp', 'ownerName', 'images', 'status',
+          'isVip', 'isVerified', 'phoneVerified', 'discountPercent', 'bookedDates',
+          'rating', 'reviewCount', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 120
+        && data.description is string && data.description.size() >= 10 && data.description.size() <= 2000
+        && data.wilayaCode is string && data.wilayaCode.size() == 2 && data.wilayaCode.matches('^(0[1-9]|[1-4][0-9]|5[0-8])$')
+        && data.wilayaName is string && data.wilayaName.size() >= 2 && data.wilayaName.size() <= 60
+        && data.commune is string && data.commune.size() >= 2 && data.commune.size() <= 80
+        && data.type is string && data.type in ['apartment', 'villa', 'studio', 'chalet', 'guesthouse', 'hotel', 'agency']
+        && data.pricePerNight is number && data.pricePerNight >= 1000 && data.pricePerNight <= 500000
+        && data.rooms is number && data.rooms >= 1 && data.rooms <= 20
+        && data.familiesOnly is bool
+        && data.amenities is list && data.amenities.size() <= 8
+        && data.amenities.hasOnly(['nearSea', 'ac', 'wifi', 'parking', 'pool', 'kitchen', 'heating', 'garden'])
+        && data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 20 && data.phone.matches('^[0-9+\\s\\-]{8,20}$')
+        && data.whatsapp is string && data.whatsapp.size() >= 8 && data.whatsapp.size() <= 20 && data.whatsapp.matches('^[0-9+\\s\\-]{8,20}$')
+        && data.ownerName is string && data.ownerName.size() >= 2 && data.ownerName.size() <= 80
+        && data.images is list && data.images.size() >= 1 && data.images.size() <= 6
+        && isValidImageUrl(data.images[0])
+        && isSafeOptionalImage(data.images, 1)
+        && isSafeOptionalImage(data.images, 2)
+        && isSafeOptionalImage(data.images, 3)
+        && isSafeOptionalImage(data.images, 4)
+        && isSafeOptionalImage(data.images, 5)
+        && data.status is string && data.status in ['pending', 'approved', 'rejected']
+        && data.isVip is bool
+        && data.isVerified is bool
+        && isValidOptionalPhoneVerified(data)
+        && isValidOptionalDiscount(data)
+        && isValidOptionalBookedDates(data)
+        && data.rating is number && data.rating >= 0 && data.rating <= 5
+        && data.reviewCount is number && data.reviewCount >= 0 && data.reviewCount <= 10000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll(['authorName', 'rating', 'comment', 'createdAt'])
+        && data.keys().hasOnly(['authorName', 'rating', 'comment', 'createdAt'])
+        && data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 60
+        && data.rating is number && data.rating >= 1 && data.rating <= 5
+        && data.comment is string && data.comment.size() >= 5 && data.comment.size() <= 600
+        && data.createdAt is timestamp;
+    }
+
+    function isValidReport(data) {
+      return data.keys().hasAll(['listingId', 'listingTitle', 'reason', 'details', 'status', 'createdAt'])
+        && data.keys().hasOnly(['listingId', 'listingTitle', 'reason', 'details', 'status', 'createdAt'])
+        && data.listingId is string && data.listingId.size() >= 1 && data.listingId.size() <= 128
+        && data.listingTitle is string && data.listingTitle.size() >= 1 && data.listingTitle.size() <= 120
+        && data.reason is string && data.reason in ['wrong_price', 'fake_scam', 'bad_phone', 'mismatch', 'other']
+        && data.details is string && data.details.size() <= 400
+        && data.status is string && data.status in ['open', 'resolved', 'dismissed']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAnalyticsEvent(data) {
+      return data.keys().hasAll(['type', 'createdAt'])
+        && data.keys().hasOnly(['type', 'createdAt'])
+        && data.type is string && data.type in ['visit', 'pwa_install']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidStatsSentinel(data) {
+      return data.keys().hasAll(['updatedAt'])
+        && data.keys().hasOnly(['updatedAt'])
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Listings Collection ---
+    match /listings/{listingId} {
+      allow get: if isValidId(listingId) && (existing().status == 'approved' || isAdmin());
+      allow list: if existing().status == 'approved' || isAdmin();
+
+      // Public owners can submit new listings strictly as 'pending' without privileged flags;
+      // Verified admin can also seed/create approved listings.
+      allow create: if isValidId(listingId)
+        && isValidListing(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (
+            incoming().status == 'pending'
+            && incoming().isVip == false
+            && incoming().isVerified == false
+            && (!('phoneVerified' in incoming()) || incoming().phoneVerified == false)
+            && (!('discountPercent' in incoming()) || incoming().discountPercent == 0)
+            && (!('bookedDates' in incoming()) || incoming().bookedDates.size() == 0)
+            && incoming().rating == 0
+            && incoming().reviewCount == 0
+          )
+          || isAdmin()
+        );
+
+      // Action-based updates restricted strictly to verified admin.
+      allow update: if isValidId(listingId)
+        && isValidListing(incoming())
+        && isAdmin()
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['isVip', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['isVerified', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['phoneVerified', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['bookedDates', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'description', 'wilayaCode', 'wilayaName', 'commune',
+            'type', 'pricePerNight', 'rooms', 'familiesOnly', 'amenities',
+            'phone', 'whatsapp', 'ownerName', 'images', 'status',
+            'isVip', 'isVerified', 'phoneVerified', 'discountPercent', 'bookedDates',
+            'rating', 'reviewCount', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isValidId(listingId) && isAdmin();
+
+      // Master Gate subcollection: Guest reviews bound to approved parent listing
+      match /reviews/{reviewId} {
+        allow get: if isValidId(listingId) && isValidId(reviewId) && (
+          isAdmin()
+          || (
+            exists(/databases/$(database)/documents/listings/$(listingId))
+            && get(/databases/$(database)/documents/listings/$(listingId)).data.status == 'approved'
+          )
+        );
+        allow list: if isAdmin()
+          || (
+            exists(/databases/$(database)/documents/listings/$(listingId))
+            && get(/databases/$(database)/documents/listings/$(listingId)).data.status == 'approved'
+          );
+        allow create: if isValidId(listingId)
+          && isValidId(reviewId)
+          && isValidReview(incoming())
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/listings/$(listingId))
+          && get(/databases/$(database)/documents/listings/$(listingId)).data.status == 'approved';
+        allow update, delete: if isValidId(listingId) && isValidId(reviewId) && isAdmin();
+      }
+    }
+
+    // --- Public Reports (Admin-Only Read & Moderation) ---
+    match /reports/{reportId} {
+      allow get, list, delete: if isAdmin();
+      allow create: if isValidId(reportId)
+        && isValidReport(incoming())
+        && incoming().status == 'open'
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(reportId)
+        && isAdmin()
+        && isValidReport(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+    }
+
+    // --- Write-Only Analytics Events (Admin-Only Read) ---
+    match /analyticsEvents/{eventId} {
+      allow get, list, update, delete: if isAdmin();
+      allow create: if isValidId(eventId)
+        && isValidAnalyticsEvent(incoming())
+        && incoming().createdAt == request.time;
+    }
+
+    // --- Private Admin Stats Sentinel ---
+    match /stats/{docId} {
+      allow get: if isValidId(docId) && isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isValidId(docId) && isAdmin() && isValidStatsSentinel(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if isValidId(docId) && isAdmin();
+    }
+
+    // --- Admin UID Registry (No client writes) ---
+    match /admins/{uid} {
+      allow get: if isSignedIn() && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+  }
+}

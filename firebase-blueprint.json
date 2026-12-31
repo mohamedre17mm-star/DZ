@@ -1,0 +1,270 @@
+{
+  "entities": {
+    "Listing": {
+      "title": "Property Listing",
+      "description": "A vacation rental property across Algeria's 58 wilayas.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120,
+          "description": "Property headline in Arabic or French."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000,
+          "description": "Full property description and nearby highlights."
+        },
+        "wilayaCode": {
+          "type": "string",
+          "pattern": "^(0[1-9]|[1-4][0-9]|5[0-8])$",
+          "description": "Two-digit official Algerian wilaya code (01 to 58)."
+        },
+        "wilayaName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Wilaya display name."
+        },
+        "commune": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Municipality or neighborhood."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["apartment", "villa", "studio", "chalet", "guesthouse", "hotel", "agency"],
+          "description": "Property or tourism partner category."
+        },
+        "pricePerNight": {
+          "type": "number",
+          "description": "Nightly rate in Algerian Dinars (DZD), between 1000 and 500000."
+        },
+        "rooms": {
+          "type": "number",
+          "description": "Number of rooms between 1 and 20."
+        },
+        "familiesOnly": {
+          "type": "boolean",
+          "description": "Whether the rental accepts families only."
+        },
+        "amenities": {
+          "type": "array",
+          "description": "Bounded list of amenity identifiers (max 8)."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20,
+          "pattern": "^[0-9+\\s\\-]{8,20}$",
+          "description": "Direct phone number for approved rental bookings."
+        },
+        "whatsapp": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20,
+          "pattern": "^[0-9+\\s\\-]{8,20}$",
+          "description": "WhatsApp number for direct booking inquiries."
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Display name of the property owner."
+        },
+        "images": {
+          "type": "array",
+          "description": "1 to 6 validated image URLs (https:// or bundled local assets)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"],
+          "description": "Moderation status; public submissions must start as pending."
+        },
+        "isVip": {
+          "type": "boolean",
+          "description": "Pinned VIP featured listing badge controlled only by admin."
+        },
+        "isVerified": {
+          "type": "boolean",
+          "description": "Verified listing badge controlled only by admin."
+        },
+        "phoneVerified": {
+          "type": "boolean",
+          "description": "Optional phone-confirmed badge toggled by admin after calling owner."
+        },
+        "discountPercent": {
+          "type": "number",
+          "description": "Optional promotional discount percentage between 0 and 70."
+        },
+        "bookedDates": {
+          "type": "array",
+          "description": "Optional list of booked YYYY-MM-DD dates (max 60)."
+        },
+        "rating": {
+          "type": "number",
+          "description": "Baseline rating between 0 and 5."
+        },
+        "reviewCount": {
+          "type": "number",
+          "description": "Stored review count baseline between 0 and 10000."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "title",
+        "description",
+        "wilayaCode",
+        "wilayaName",
+        "commune",
+        "type",
+        "pricePerNight",
+        "rooms",
+        "familiesOnly",
+        "amenities",
+        "phone",
+        "whatsapp",
+        "ownerName",
+        "images",
+        "status",
+        "isVip",
+        "isVerified",
+        "rating",
+        "reviewCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Review": {
+      "title": "Property Review",
+      "description": "Guest review for an approved property listing.",
+      "type": "object",
+      "properties": {
+        "authorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Reviewer name."
+        },
+        "rating": {
+          "type": "number",
+          "description": "Star rating from 1 to 5."
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 600,
+          "description": "Review text."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when submitted."
+        }
+      },
+      "required": ["authorName", "rating", "comment", "createdAt"]
+    },
+    "AnalyticsEvent": {
+      "title": "Analytics Event",
+      "description": "Write-only visitor and PWA installation counter events readable only by admin.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["visit", "pwa_install"],
+          "description": "Type of tracked event."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the event."
+        }
+      },
+      "required": ["type", "createdAt"]
+    },
+    "AdminStatsSentinel": {
+      "title": "Admin Stats Sentinel",
+      "description": "Private admin-only metadata document verifying dashboard access.",
+      "type": "object",
+      "properties": {
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["updatedAt"]
+    },
+    "ListingReport": {
+      "title": "Listing Report",
+      "description": "Public report flagging a suspicious or inaccurate listing for admin review.",
+      "type": "object",
+      "properties": {
+        "listingId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "listingTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "reason": {
+          "type": "string",
+          "enum": ["wrong_price", "fake_scam", "bad_phone", "mismatch", "other"]
+        },
+        "details": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "resolved", "dismissed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["listingId", "listingTitle", "reason", "details", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/listings/{listingId}": {
+      "schema": { "$ref": "#/entities/Listing" },
+      "description": "Property rental listings; public can read only approved listings and submit new pending listings."
+    },
+    "/listings/{listingId}/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Guest reviews under approved property listings."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ListingReport" },
+      "description": "Public listing abuse/accuracy reports; create-only for public, readable and manageable exclusively by admin."
+    },
+    "/analyticsEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/AnalyticsEvent" },
+      "description": "Append-only anonymous visit and PWA install events, readable exclusively by admin."
+    },
+    "/stats/{docId}": {
+      "schema": { "$ref": "#/entities/AdminStatsSentinel" },
+      "description": "Private admin-only stats documents used to gate access to the management console."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminStatsSentinel" },
+      "description": "Explicit admin UID registry (read self only, no client writes)."
+    }
+  }
+}
